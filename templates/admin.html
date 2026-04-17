@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — xGrounded</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<style>
+  :root {
+    --green: #1db954;
+    --yellow: #f5a623;
+  }
+  .admin-layout {
+    display: grid; grid-template-columns: 220px 1fr;
+    min-height: 100vh; position: relative; z-index: 1;
+  }
+  /* ── SIDEBAR ── */
+  .sidebar {
+    background: var(--bg2); border-right: 1px solid var(--border);
+    padding: 1.5rem 0; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  }
+  .sidebar-logo {
+    font-size: 1.2rem; font-weight: 700; padding: 0 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border); color: var(--text);
+    text-decoration: none; display: block;
+  }
+  .sidebar-logo span { color: var(--red); }
+  .sidebar-nav { padding: 1rem 0; }
+  .sidebar-item {
+    display: block; padding: .7rem 1.25rem; font-size: .9rem;
+    color: var(--muted); cursor: pointer; border: none; background: none;
+    width: 100%; text-align: left; font-family: var(--font); transition: color .2s, background .2s;
+    text-decoration: none;
+  }
+  .sidebar-item:hover, .sidebar-item.active {
+    color: var(--text); background: rgba(255,255,255,0.04);
+  }
+  .sidebar-item.active { border-left: 2px solid var(--red); }
+  .sidebar-section { font-size: .68rem; letter-spacing: .15em; color: rgba(255,255,255,0.2); padding: .5rem 1.25rem .25rem; }
+  /* ── MAIN ── */
+  .admin-main { padding: 2rem; overflow-y: auto; }
+  .admin-header { margin-bottom: 2rem; }
+  .admin-header h1 { font-size: 1.6rem; font-weight: 700; }
+  .admin-header p  { color: var(--muted); font-size: .88rem; margin-top: .25rem; }
+  /* ── STATS ── */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fill,minmax(150px,1fr));
+    gap: 1rem; margin-bottom: 2rem;
+  }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.1rem 1.25rem;
+  }
+  .stat-label { font-size: .72rem; color: var(--muted); letter-spacing: .08em; margin-bottom: .35rem; }
+  .stat-value { font-size: 1.6rem; font-weight: 700; }
+  .stat-value.green  { color: var(--green); }
+  .stat-value.yellow { color: var(--yellow); }
+  .stat-value.red    { color: var(--red); }
+  /* ── PANEL ── */
+  .panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; margin-bottom: 1.5rem;
+  }
+  .panel-header {
+    padding: 1rem 1.25rem; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .panel-title { font-size: .95rem; font-weight: 600; }
+  /* ── TABLE ── */
+  table { width: 100%; border-collapse: collapse; font-size: .83rem; }
+  th {
+    text-align: left; padding: .6rem 1rem;
+    color: var(--muted); font-weight: 400; font-size: .75rem;
+    border-bottom: 1px solid var(--border); letter-spacing: .05em;
+  }
+  td { padding: .7rem 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  /* ── BADGE ── */
+  .badge {
+    display: inline-block; padding: 2px 10px; border-radius: 99px;
+    font-size: .7rem; font-weight: 500;
+  }
+  .badge-green  { background: rgba(29,185,84,0.15); color: var(--green); }
+  .badge-yellow { background: rgba(245,166,35,0.15); color: var(--yellow); }
+  .badge-red    { background: rgba(230,48,48,0.15);  color: var(--red); }
+  .badge-gray   { background: rgba(255,255,255,0.07); color: var(--muted); }
+  /* ── BTN ROW ── */
+  .btn-sm {
+    padding: .3rem .75rem; border-radius: 6px; font-size: .75rem;
+    font-family: var(--font); cursor: pointer; border: none;
+    transition: opacity .2s;
+  }
+  .btn-sm:hover { opacity: .8; }
+  .btn-approve { background: rgba(29,185,84,0.2); color: var(--green); }
+  .btn-cancel  { background: rgba(230,48,48,0.15); color: var(--red); }
+  .btn-delete  { background: rgba(255,255,255,0.06); color: var(--muted); }
+  /* ── FORM ── */
+  .form-row { display: flex; gap: .75rem; flex-wrap: wrap; margin-bottom: .75rem; }
+  .form-group { display: flex; flex-direction: column; gap: .3rem; flex: 1; min-width: 140px; }
+  .form-label { font-size: .75rem; color: var(--muted); }
+  .form-input {
+    background: var(--bg3); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: .5rem .75rem; font-family: var(--font); font-size: .85rem;
+    transition: border-color .2s;
+  }
+  .form-input:focus { outline: none; border-color: var(--red); }
+  .btn-primary {
+    background: var(--red); color: #fff; border: none;
+    padding: .55rem 1.2rem; border-radius: 8px; font-family: var(--font);
+    font-size: .85rem; font-weight: 500; cursor: pointer; transition: background .2s;
+  }
+  .btn-primary:hover { background: #c0392b; }
+  /* ── TABS ── */
+  .tab-bar {
+    display: flex; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem;
+  }
+  .tab-btn {
+    padding: .6rem 1.2rem; background: none; border: none;
+    color: var(--muted); font-family: var(--font); font-size: .9rem;
+    cursor: pointer; border-bottom: 2px solid transparent; transition: color .2s;
+    margin-bottom: -1px;
+  }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--red); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  /* ── MSG ── */
+  .msg { padding: .6rem 1rem; border-radius: 8px; font-size: .82rem; margin-bottom: 1rem; }
+  .msg-success { background: rgba(29,185,84,0.12); color: var(--green); }
+  .msg-error   { background: rgba(230,48,48,0.12);  color: var(--red); }
+  @media(max-width:700px){ .admin-layout{grid-template-columns:1fr;} .sidebar{display:none;} }
+</style>
+</head>
+<body>
+<div class="glow-bg"></div>
+
+<div class="admin-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <a href="/" class="sidebar-logo">x<span>Grounded</span></a>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">MENU</div>
+      <button class="sidebar-item active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+      <button class="sidebar-item" onclick="switchTab('orders')">🛒 ออเดอร์</button>
+      <button class="sidebar-item" onclick="switchTab('stock')">📦 สต็อกบัญชี</button>
+      <button class="sidebar-item" onclick="switchTab('products')">🎬 สินค้า/แพ็กเกจ</button>
+      <div class="sidebar-section" style="margin-top:1rem">LINK</div>
+      <a class="sidebar-item" href="/" target="_blank">🔗 ดูเว็บหน้าร้าน</a>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="admin-main">
+
+    <!-- ─── DASHBOARD ─── -->
+    <div class="tab-panel active" id="tab-dashboard">
+      <div class="admin-header">
+        <h1>Dashboard</h1>
+        <p>ภาพรวมร้านค้า xGrounded</p>
+      </div>
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card"><div class="stat-label">ออเดอร์ทั้งหมด</div><div class="stat-value" id="s-total">—</div></div>
+        <div class="stat-card"><div class="stat-label">สำเร็จ</div><div class="stat-value green" id="s-completed">—</div></div>
+        <div class="stat-card"><div class="stat-label">รอดำเนินการ</div><div class="stat-value yellow" id="s-pending">—</div></div>
+        <div class="stat-card"><div class="stat-label">รายได้รวม</div><div class="stat-value green" id="s-revenue">—</div></div>
+        <div class="stat-card"><div class="stat-label">สต็อกคงเหลือ</div><div class="stat-value" id="s-stock">—</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">ออเดอร์ล่าสุด</span></div>
+        <table><thead><tr>
+          <th>#</th><th>สินค้า</th><th>ผู้ซื้อ</th><th>ราคา</th><th>สถานะ</th><th>วันที่</th><th>จัดการ</th>
+        </tr></thead>
+        <tbody id="recentOrders"><tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">กำลังโหลด...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─── ORDERS ─── -->
+    <div class="tab-panel" id="tab-orders">
+      <div class="admin-header"><h1>จัดการออเดอร์</h1></div>
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="filterOrders('all',this)">ทั้งหมด</button>
+        <button class="tab-btn" onclick="filterOrders('pending',this)">รอดำเนินการ</button>
+        <button class="tab-btn" onclick="filterOrders('completed',this)">สำเร็จ</button>
+        <button class="tab-btn" onclick="filterOrders('cancelled',this)">ยกเลิก</button>
+      </div>
+      <div id="orderMsg"></div>
+      <div class="panel">
+        <table><thead><tr>
+          <th>#</th><th>สินค้า</th><th>แพ็กเกจ</th><th>ผู้ซื้อ</th><th>Line</th><th>ราคา</th><th>สถานะ</th><th>บัญชี</th><th>จัดการ</th>
+        </tr></thead>
+        <tbody id="ordersTable"><tr><td colspan="9" style="text-align:center;color:var(--muted);padding:2rem">กำลังโหลด...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─── STOCK ─── -->
+    <div class="tab-panel" id="tab-stock">
+      <div class="admin-header"><h1>สต็อกบัญชี</h1></div>
+      <div id="stockMsg"></div>
+      <div class="panel" style="margin-bottom:1.5rem">
+        <div class="panel-header"><span class="panel-title">เพิ่มบัญชีใหม่</span></div>
+        <div style="padding:1.25rem">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">แพ็กเกจ</label>
+              <select class="form-input" id="accPlanId"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input class="form-input" id="accEmail" type="email" placeholder="netflix@gmail.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password</label>
+              <input class="form-input" id="accPassword" type="text" placeholder="password123">
+            </div>
+          </div>
+          <button class="btn-primary" onclick="addAccount()">+ เพิ่มบัญชี</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">บัญชีทั้งหมด</span></div>
+        <table><thead><tr>
+          <th>#</th><th>สินค้า</th><th>แพ็กเกจ</th><th>Email</th><th>Password</th><th>สถานะ</th><th>ลบ</th>
+        </tr></thead>
+        <tbody id="accountsTable"><tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">กำลังโหลด...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─── PRODUCTS ─── -->
+    <div class="tab-panel" id="tab-products">
+      <div class="admin-header"><h1>สินค้าและแพ็กเกจ</h1></div>
+      <div id="prodMsg"></div>
+      <div class="panel" style="margin-bottom:1.5rem">
+        <div class="panel-header"><span class="panel-title">เพิ่มแพ็กเกจ</span></div>
+        <div style="padding:1.25rem">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">สินค้า</label>
+              <select class="form-input" id="planProductId"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">ชื่อแพ็กเกจ</label>
+              <input class="form-input" id="planName" placeholder="เช่น 3 เดือน">
+            </div>
+            <div class="form-group">
+              <label class="form-label">รายละเอียด</label>
+              <input class="form-input" id="planDetail" placeholder="เช่น ประหยัด 15%">
+            </div>
+            <div class="form-group">
+              <label class="form-label">ราคา (฿)</label>
+              <input class="form-input" id="planPrice" type="number" placeholder="99">
+            </div>
+            <div class="form-group">
+              <label class="form-label">ระยะเวลา (เดือน)</label>
+              <input class="form-input" id="planDuration" type="number" placeholder="1">
+            </div>
+          </div>
+          <button class="btn-primary" onclick="addPlan()">+ เพิ่มแพ็กเกจ</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">สินค้าทั้งหมด</span></div>
+        <div id="productsAccordion" style="padding:1rem"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  // ─── TAB SWITCHING ─────────────────────────
+  function switchTab(name) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.sidebar-item').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    event.currentTarget.classList.add('active');
+    if (name === 'dashboard') { loadStats(); loadRecentOrders(); }
+    if (name === 'orders')    loadOrders();
+    if (name === 'stock')     { loadAccounts(); loadPlanOptions('accPlanId'); }
+    if (name === 'products')  { loadProducts(); }
+  }
+
+  // ─── HELPERS ───────────────────────────────
+  const statusBadge = s => ({
+    completed: '<span class="badge badge-green">สำเร็จ</span>',
+    pending:   '<span class="badge badge-yellow">รอดำเนินการ</span>',
+    cancelled: '<span class="badge badge-red">ยกเลิก</span>',
+    no_stock:  '<span class="badge badge-gray">สต็อกหมด</span>',
+  }[s] || `<span class="badge badge-gray">${s}</span>`);
+
+  function showMsg(elId, text, type='success') {
+    const el = document.getElementById(elId);
+    el.innerHTML = `<div class="msg msg-${type}">${text}</div>`;
+    setTimeout(() => el.innerHTML = '', 3500);
+  }
+
+  // ─── DASHBOARD ─────────────────────────────
+  function loadStats() {
+    fetch('/api/stats').then(r=>r.json()).then(d=>{
+      document.getElementById('s-total').textContent     = d.total_orders;
+      document.getElementById('s-completed').textContent = d.completed;
+      document.getElementById('s-pending').textContent   = d.pending;
+      document.getElementById('s-revenue').textContent   = '฿' + d.revenue.toLocaleString();
+      document.getElementById('s-stock').textContent     = d.stock_available;
+    });
+  }
+
+  function loadRecentOrders() {
+    fetch('/api/orders').then(r=>r.json()).then(data => {
+      const tbody = document.getElementById('recentOrders');
+      if (!data.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">ยังไม่มีออเดอร์</td></tr>'; return; }
+      tbody.innerHTML = data.slice(0,8).map(o => `
+        <tr>
+          <td>#${o.id}</td>
+          <td>${o.product_name}</td>
+          <td>${o.buyer_name}</td>
+          <td>฿${o.amount}</td>
+          <td>${statusBadge(o.status)}</td>
+          <td style="color:var(--muted);font-size:.75rem">${o.created_at?.slice(0,16).replace('T',' ')}</td>
+          <td>
+            ${o.status==='pending' ? `
+              <button class="btn-sm btn-approve" onclick="approveOrder(${o.id})">อนุมัติ</button>
+              <button class="btn-sm btn-cancel"  onclick="cancelOrder(${o.id})">ยกเลิก</button>
+            ` : '—'}
+          </td>
+        </tr>
+      `).join('');
+    });
+  }
+
+  // ─── ORDERS ────────────────────────────────
+  let currentFilter = 'all';
+  function filterOrders(status, btn) {
+    currentFilter = status;
+    document.querySelectorAll('#tab-orders .tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    loadOrders();
+  }
+  function loadOrders() {
+    const url = currentFilter === 'all' ? '/api/orders' : `/api/orders?status=${currentFilter}`;
+    fetch(url).then(r=>r.json()).then(data => {
+      const tbody = document.getElementById('ordersTable');
+      if (!data.length) { tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:2rem">ไม่มีออเดอร์</td></tr>'; return; }
+      tbody.innerHTML = data.map(o => `
+        <tr>
+          <td>#${o.id}</td>
+          <td>${o.product_name}</td>
+          <td>${o.plan_name}</td>
+          <td>${o.buyer_name}</td>
+          <td style="color:var(--muted)">${o.buyer_line||'—'}</td>
+          <td>฿${o.amount}</td>
+          <td>${statusBadge(o.status)}</td>
+          <td style="font-size:.75rem;color:var(--muted)">
+            ${o.account_email ? `${o.account_email}<br>${o.account_password}` : '—'}
+          </td>
+          <td style="white-space:nowrap">
+            ${o.status==='pending' ? `
+              <button class="btn-sm btn-approve" onclick="approveOrder(${o.id})">อนุมัติ</button>
+              <button class="btn-sm btn-cancel"  onclick="cancelOrder(${o.id})">ยกเลิก</button>
+            ` : '—'}
+          </td>
+        </tr>
+      `).join('');
+    });
+  }
+
+  function approveOrder(id) {
+    fetch(`/api/orders/${id}/approve`, {method:'POST'}).then(r=>r.json()).then(d=>{
+      if (d.success) {
+        showMsg('orderMsg', `✅ อนุมัติแล้ว! บัญชี: ${d.account.email} / ${d.account.password}`);
+        loadOrders(); loadStats();
+      } else {
+        showMsg('orderMsg', '❌ ' + (d.error || 'เกิดข้อผิดพลาด'), 'error');
+      }
+    });
+  }
+
+  function cancelOrder(id) {
+    if (!confirm('ยืนยันยกเลิกออเดอร์ #' + id + '?')) return;
+    fetch(`/api/orders/${id}/cancel`, {method:'POST'}).then(r=>r.json()).then(d=>{
+      if (d.success) { showMsg('orderMsg', '✅ ยกเลิกออเดอร์แล้ว'); loadOrders(); loadStats(); }
+    });
+  }
+
+  // ─── ACCOUNTS ──────────────────────────────
+  function loadAccounts() {
+    fetch('/api/accounts').then(r=>r.json()).then(data => {
+      const tbody = document.getElementById('accountsTable');
+      if (!data.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">ยังไม่มีบัญชีในสต็อก</td></tr>'; return; }
+      tbody.innerHTML = data.map(a => `
+        <tr>
+          <td>#${a.id}</td>
+          <td>${a.product_name||'—'}</td>
+          <td>${a.plan_name||'—'}</td>
+          <td>${a.email}</td>
+          <td>${a.password}</td>
+          <td>${a.is_used ? '<span class="badge badge-yellow">ใช้แล้ว</span>' : '<span class="badge badge-green">ว่าง</span>'}</td>
+          <td><button class="btn-sm btn-delete" onclick="deleteAccount(${a.id})">ลบ</button></td>
+        </tr>
+      `).join('');
+    });
+  }
+
+  async function loadPlanOptions(selectId) {
+    const data = await fetch('/api/products').then(r=>r.json());
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+    sel.innerHTML = data.flatMap(p => p.plans.map(pl =>
+      `<option value="${pl.id}">${p.name} — ${pl.name} (฿${pl.price})</option>`
+    )).join('');
+  }
+
+  function addAccount() {
+    const plan_id  = document.getElementById('accPlanId').value;
+    const email    = document.getElementById('accEmail').value.trim();
+    const password = document.getElementById('accPassword').value.trim();
+    if (!plan_id || !email || !password) { showMsg('stockMsg','กรุณากรอกข้อมูลให้ครบ','error'); return; }
+    fetch('/api/accounts', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({plan_id:parseInt(plan_id), email, password})
+    }).then(r=>r.json()).then(d=>{
+      if (d.success) {
+        showMsg('stockMsg','✅ เพิ่มบัญชีสำเร็จ');
+        document.getElementById('accEmail').value = '';
+        document.getElementById('accPassword').value = '';
+        loadAccounts();
+      }
+    });
+  }
+
+  function deleteAccount(id) {
+    if (!confirm('ลบบัญชีนี้?')) return;
+    fetch(`/api/accounts/${id}`, {method:'DELETE'}).then(r=>r.json()).then(d=>{
+      if (d.success) { showMsg('stockMsg','✅ ลบบัญชีแล้ว'); loadAccounts(); }
+    });
+  }
+
+  // ─── PRODUCTS ──────────────────────────────
+  function loadProducts() {
+    fetch('/api/products').then(r=>r.json()).then(data => {
+      const container = document.getElementById('productsAccordion');
+      container.innerHTML = data.map(p => `
+        <div style="margin-bottom:1rem">
+          <div style="font-weight:600;margin-bottom:.5rem;color:var(--text)">${p.name}
+            <span style="font-size:.75rem;color:var(--muted);margin-left:.5rem">สต็อก ${p.stock} บัญชี</span>
+          </div>
+          <table style="width:100%">
+            <thead><tr><th>แพ็กเกจ</th><th>รายละเอียด</th><th>ราคา</th><th>เดือน</th><th>ลบ</th></tr></thead>
+            <tbody>
+              ${p.plans.map(pl=>`
+                <tr>
+                  <td>${pl.name}</td>
+                  <td style="color:var(--muted)">${pl.detail||'—'}</td>
+                  <td>฿${pl.price}</td>
+                  <td>${pl.duration}</td>
+                  <td><button class="btn-sm btn-delete" onclick="deletePlan(${pl.id})">ลบ</button></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `).join('');
+
+      // populate plan product select
+      const sel = document.getElementById('planProductId');
+      if (sel) sel.innerHTML = data.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+    });
+  }
+
+  function addPlan() {
+    const product_id = parseInt(document.getElementById('planProductId').value);
+    const name       = document.getElementById('planName').value.trim();
+    const detail     = document.getElementById('planDetail').value.trim();
+    const price      = parseFloat(document.getElementById('planPrice').value);
+    const duration   = parseInt(document.getElementById('planDuration').value);
+    if (!name || !price || !duration) { showMsg('prodMsg','กรุณากรอกข้อมูลให้ครบ','error'); return; }
+    fetch('/api/plans', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({product_id, name, detail, price, duration})
+    }).then(r=>r.json()).then(d=>{
+      if (d.success) { showMsg('prodMsg','✅ เพิ่มแพ็กเกจแล้ว'); loadProducts(); }
+    });
+  }
+
+  function deletePlan(id) {
+    if (!confirm('ลบแพ็กเกจนี้?')) return;
+    fetch(`/api/plans/${id}`, {method:'DELETE'}).then(r=>r.json()).then(d=>{
+      if (d.success) { showMsg('prodMsg','✅ ลบแพ็กเกจแล้ว'); loadProducts(); }
+    });
+  }
+
+  // ─── INIT ────────────────────────────────
+  loadStats();
+  loadRecentOrders();
+</script>
+</body>
+</html>

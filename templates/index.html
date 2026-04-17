@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prime Store — ดิจิทัล สโตร์</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="glow-bg"></div>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="logo-icon">P</div>
+    <span>Prime</span> Store
+  </a>
+  <ul class="nav-links">
+    <li><a href="#" class="active">หน้าหลัก</a></li>
+    <li><a href="#products">สินค้า</a></li>
+    <li><a href="#faq">คำถาม</a></li>
+    <li><a href="/admin">⚙ Admin</a></li>
+  </ul>
+  <div class="nav-right">
+    <a href="#" class="btn-login">เข้าสู่ระบบ</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">
+    <span class="badge-dot"></span>
+    ร้านค้าอันดับ 1 ในไทย
+  </div>
+  <h1>Prime Store</h1>
+  <p class="hero-sub">ศูนย์รวมบัญชีสตรีมมิ่งพรีเมียม ราคาถูกที่สุดในไทย</p>
+  <div class="hero-stats">
+    <div class="stat-pill">
+      <strong id="sold-count" data-target="1247">0</strong>+ ขายไปแล้วเดือนนี้
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-pill"><strong>24/7</strong> ซัพพอร์ตที่ได้รับ</div>
+  </div>
+  <a href="#products" class="btn-cta">
+    ทดลองโดยไม่เสียอะไร
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </a>
+  <div class="hero-trust">RECOGNIZED AND TRUSTED BY THE BEST</div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-track" id="ticker">
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<div id="products">
+<div class="section">
+  <p class="section-label">สินค้าของเรา</p>
+  <h2 class="section-title">เลือกแพ็กเกจที่ใช่</h2>
+  <p class="section-sub">ราคาถูก คุ้มค่า ส่งไวทันใจ พร้อมซัพพอร์ตตลอด 24 ชั่วโมง</p>
+
+  <div class="products-grid">
+    {% for item in data %}
+    {% set p = item.product %}
+    {% set plans = item.plans %}
+    <div class="product-card"
+         data-product-id="{{ p.id }}"
+         data-product-name="{{ p.name }}">
+      <div class="card-banner {{ p.color_class }}">
+        <div class="card-shine"></div>
+        <span class="card-logo {{ p.color_class }}">
+          {% if p.color_class == 'netflix'  %}NETFLIX
+          {% elif p.color_class == 'disney' %}Disney+
+          {% elif p.color_class == 'discord'%}Discord
+          {% elif p.color_class == 'youtube'%}YouTube
+          {% elif p.color_class == 'spotify'%}Spotify
+          {% elif p.color_class == 'prime'  %}prime
+          {% else %}{{ p.name }}
+          {% endif %}
+        </span>
+        {% if p.badge %}
+          <span class="card-tag {% if p.badge == 'ขายดี' %}tag-hot{% else %}tag-new{% endif %}">
+            {% if p.badge == 'ขายดี' %}🔥 ขายดี{% else %}✨ {{ p.badge }}{% endif %}
+          </span>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        <div class="card-name">{{ p.name }}</div>
+        <div class="card-desc">{{ p.description }}</div>
+        <div class="card-footer">
+          <div class="card-price">
+            <span class="price-from">เริ่มต้นที่</span>
+            <span class="price-val">
+              ฿{{ plans[0].price | int if plans else '—' }}
+              <span class="price-unit">/เดือน</span>
+            </span>
+          </div>
+          <button class="card-btn">ดูแพ็กเกจ</button>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+</div>
+
+<!-- FEATURES -->
+<div class="section" style="padding-top:0">
+  <p class="section-label">ทำไมต้องเรา</p>
+  <h2 class="section-title">เชื่อถือได้ ปลอดภัย รวดเร็ว</h2>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <div class="feature-title">ส่งทันที</div>
+      <div class="feature-desc">รับบัญชีภายใน 5 นาทีหลังชำระเงิน ทุกวันทุกเวลา</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔒</div>
+      <div class="feature-title">ปลอดภัย 100%</div>
+      <div class="feature-desc">ระบบเข้ารหัสข้อมูล ไม่มีการเก็บข้อมูลส่วนตัวของคุณ</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🛡️</div>
+      <div class="feature-title">รับประกัน</div>
+      <div class="feature-desc">หากบัญชีมีปัญหา เปลี่ยนใหม่ทันทีฟรีไม่มีค่าใช้จ่าย</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💬</div>
+      <div class="feature-title">ซัพพอร์ต 24/7</div>
+      <div class="feature-desc">ทีมงานพร้อมช่วยเหลือตลอด 24 ชั่วโมง ผ่าน Discord</div>
+    </div>
+  </div>
+</div>
+
+<!-- FAQ -->
+<div id="faq" class="section" style="padding-top:0">
+  <p class="section-label">คำถามที่พบบ่อย</p>
+  <h2 class="section-title">มีข้อสงสัยไหม?</h2>
+  <div class="faq-list">
+    <div class="faq-item">
+      <button class="faq-q">
+        บัญชีที่ซื้อไปใช้งานได้จริงไหม?
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-a">ใช้งานได้จริง 100% ทุกบัญชีผ่านการทดสอบก่อนส่ง หากมีปัญหาเปลี่ยนใหม่ทันที</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q">
+        ชำระเงินผ่านช่องทางไหนได้บ้าง?
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-a">รับโอนผ่านธนาคาร พร้อมเพย์ TrueMoney Wallet และ QR Code ทุกธนาคาร</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q">
+        ต้องรอนานแค่ไหนหลังชำระ?
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-a">ระบบส่งบัญชีอัตโนมัติภายใน 1-5 นาที หลังจากได้รับการยืนยันชำระเงิน</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q">
+        หากบัญชีมีปัญหาทำอย่างไร?
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-a">แจ้งทีมงานผ่าน Discord หรือ Line ทีมงานจะดำเนินการเปลี่ยนบัญชีใหม่ให้ภายใน 15 นาที</div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA BAND -->
+<section class="cta-band">
+  <h2>พร้อมเริ่มใช้งานแล้วหรือยัง?</h2>
+  <p>สมัครวันนี้ รับส่วนลดพิเศษสำหรับสมาชิกใหม่</p>
+  <a href="#products" class="btn-white">เลือกแพ็กเกจเลย →</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo"><span>Prime</span> Store</div>
+  <div class="footer-text">บริการบัญชีสตรีมมิ่งราคาประหยัด ปลอดภัย มั่นใจ</div>
+  <div class="footer-links">
+    <a href="#">หน้าหลัก</a>
+    <a href="#products">สินค้า</a>
+    <a href="#faq">คำถาม</a>
+    <a href="#">ติดต่อเรา</a>
+  </div>
+  <div class="footer-copy">© 2025 Prime Store · All rights reserved</div>
+</footer>
+
+<!-- TOAST WRAP -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">เลือกแพ็กเกจ</div>
+      <button class="modal-close" id="modalCloseBtn">✕</button>
+    </div>
+    <div id="modalPlans"></div>
+    <div style="margin-top:1.25rem;display:flex;flex-direction:column;gap:.6rem;">
+      <input id="buyerName" type="text" placeholder="ชื่อของคุณ"
+        style="background:var(--surface);border:1px solid var(--border);border-radius:8px;
+               padding:.55rem .85rem;color:var(--text);font-family:var(--font);font-size:.9rem;width:100%">
+      <input id="buyerLine" type="text" placeholder="Line ID (สำหรับส่งบัญชี)"
+        style="background:var(--surface);border:1px solid var(--border);border-radius:8px;
+               padding:.55rem .85rem;color:var(--text);font-family:var(--font);font-size:.9rem;width:100%">
+    </div>
+    <div class="modal-note">✅ ส่งบัญชีทันทีหลังชำระ · 🛡️ รับประกัน 30 วัน · 💬 ซัพพอร์ต 24 ชั่วโมง</div>
+    <button class="modal-cta" id="submitOrderBtn">สั่งซื้อเลย →</button>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
